@@ -1,0 +1,8 @@
+name = "salesforce-lead-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+
+[vars]
+SF_TOKEN_URL = "https://dieza--diezaqa.sandbox.my.salesforce.com/services/oauth2/token"
+SF_API_VERSION = "v63.0"
+ALLOWED_ORIGINS = "https://dso-salesforce.framer.website"
