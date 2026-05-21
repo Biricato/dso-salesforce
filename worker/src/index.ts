@@ -28,14 +28,29 @@ interface LeadPayload {
   FirstName?: string;
   LastName: string;
   Email: string;
+  AdditionalEmail__c?: string;
   Phone?: string;
+  PhoneCountryCode__c?: string;
+  MobilePhone?: string;
+  CountryCode__c?: string;
   Company?: string;
+  BusinessType__c?: string;
+  LeadPurpose__c?: string;
+  LeadInterest__c?: string;
+  LeadSecondaryInterest__c?: string;
+  Is_UAE_Resident__c?: string;
+  LinkedInURL__c?: string;
+  OtherSocialMediaProfiles__c?: string;
+  Topic__c?: string;
+  SpecifyOtherDetails__c?: string;
   LeadSource?: string;
   Description?: string;
   Comments__c: string;
   LeadChannel__c: string;
   LeadMedium__c: string;
   Touchpoints__c: string;
+  LandingPage__c?: string;
+  Campaign__c?: string;
   HowDidYouHearAboutUs__c: string;
   MarketingOptIn__c: string;
 }
@@ -135,9 +150,16 @@ function validate(input: unknown): { ok: true; lead: LeadPayload } | { ok: false
   if (!lastName) return { ok: false, error: "LastName is required" };
 
   const pick = (k: string) => (typeof b[k] === "string" ? (b[k] as string).trim() || undefined : undefined);
-
-  const rawPhone = pick("Phone");
-  const phone = rawPhone ? rawPhone.replace(/\D/g, "") || undefined : undefined;
+  const digits = (k: string) => {
+    const v = pick(k);
+    return v ? v.replace(/\D/g, "") || undefined : undefined;
+  };
+  const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  // Drop a malformed optional email rather than failing the whole lead.
+  const additionalEmail = (() => {
+    const v = pick("AdditionalEmail__c");
+    return v && isEmail(v) ? v : undefined;
+  })();
 
   const comments = pick("Comments__c") ?? pick("Description");
   if (!comments) return { ok: false, error: "Message is required" };
@@ -164,14 +186,29 @@ function validate(input: unknown): { ok: true; lead: LeadPayload } | { ok: false
       Email: email,
       LastName: lastName,
       FirstName: pick("FirstName"),
-      Phone: phone,
+      AdditionalEmail__c: additionalEmail,
+      Phone: digits("Phone"),
+      PhoneCountryCode__c: pick("PhoneCountryCode__c"),
+      MobilePhone: digits("MobilePhone"),
+      CountryCode__c: pick("CountryCode__c"),
       Company: pick("Company") ?? "Website Lead",
+      BusinessType__c: pick("BusinessType__c"),
+      LeadPurpose__c: pick("LeadPurpose__c"),
+      LeadInterest__c: pick("LeadInterest__c"),
+      LeadSecondaryInterest__c: pick("LeadSecondaryInterest__c"),
+      Is_UAE_Resident__c: pick("Is_UAE_Resident__c"),
+      LinkedInURL__c: pick("LinkedInURL__c"),
+      OtherSocialMediaProfiles__c: pick("OtherSocialMediaProfiles__c"),
+      Topic__c: pick("Topic__c"),
+      SpecifyOtherDetails__c: pick("SpecifyOtherDetails__c"),
       LeadSource: leadSource,
       Description: pick("Description") ?? comments,
       Comments__c: comments,
       LeadChannel__c: pick("LeadChannel__c") ?? "Not Specified",
       LeadMedium__c: pick("LeadMedium__c") ?? "Organic Search",
       Touchpoints__c: pick("Touchpoints__c") ?? "Website",
+      LandingPage__c: pick("LandingPage__c"),
+      Campaign__c: pick("Campaign__c"),
       HowDidYouHearAboutUs__c: pick("HowDidYouHearAboutUs__c") ?? "Online search",
       MarketingOptIn__c: marketingOptIn,
     },

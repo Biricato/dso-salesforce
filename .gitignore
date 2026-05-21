@@ -1,2 +1,6 @@
 node_modules
 .DS_Store
+.dev.vars
+.env
+*.local
+sf-*.json
